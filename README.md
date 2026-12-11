@@ -14,6 +14,7 @@ a collection of *.sh scripts written for linux
 | [install-apps-over-the-script](./install-apps-over-the-script/) |
 | [morphe-patcher-script](./morphe-patcher-script/) |
 | [pki-setup-script](./pki-setup-script/) |
+| [reseam-patcher-script](./reseam-patcher-script/) |
 | [revanced-patcher-script](./revanced-patcher-script/) |
 | [setup_debian-active-directory](./setup_debian-active-directory/) |
 | [setup_ubuntu-active-directory](./setup_ubuntu-active-directory/) |
