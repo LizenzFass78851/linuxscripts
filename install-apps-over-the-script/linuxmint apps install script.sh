@@ -1,5 +1,7 @@
 #!/bin/bash
 
+export DEBIAN_FRONTEND=noninteractive
+
 # for linuxmint 22.x (ubuntu 24.04)
 # config Links, Apps and Hostname
 
@@ -11,8 +13,10 @@ AUTOLOGIN_LIGHTDM="false"
 
 LINKS="https://files2.freedownloadmanager.org/6/latest/freedownloadmanager.deb
 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-$(curl -L -s https://api.github.com/repos/rustdesk/rustdesk/releases/latest | grep -o -E "https://(.*)rustdesk-(.*)-$(uname -m).deb" | cut -d ' ' -f 999 )
-$(curl -L -s https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest | grep -o -E "https://(.*)Heroic-(.*)-linux-$(dpkg --print-architecture).deb" | cut -d ' ' -f 999 )"
+$(curl -L -s https://api.github.com/repos/brave/brave-browser/releases/latest | grep -o -E "https://(.*)brave-browser_(.*)_$(dpkg --print-architecture).deb" | cut -d ' ' -f 999 | head -n1)
+$(curl -L -s https://api.github.com/repos/rustdesk/rustdesk/releases/latest | grep -o -E "https://(.*)rustdesk-(.*)-$(uname -m).deb" | cut -d ' ' -f 999 | head -n1)
+$(curl -L -s https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest | grep -o -E "https://(.*)Heroic-(.*)-linux-$(dpkg --print-architecture).deb" | cut -d ' ' -f 999 | head -n1)
+$(curl -L -s https://api.github.com/repos/storytold/craft-launcher/releases/latest | grep -o -E "https://(.*)artcraft-launcher-(.*)-$(uname -m).deb" | cut -d ' ' -f 999 | head -n1)"
 
 APPS="adb
 aria2
@@ -37,8 +41,7 @@ kodi
 libreoffice
 nano
 nmap
-openjdk-17-jre
-openjdk-8-jre
+openjdk-21-jre
 openssh-server
 p7zip
 p7zip-full
@@ -64,8 +67,7 @@ FLATPAKS="io.github.shiftey.Desktop
 io.github.peazip.PeaZip
 com.anydesk.Anydesk
 com.discordapp.Discord
-com.obsproject.Studio
-org.onlyoffice.desktopeditors"
+com.obsproject.Studio"
 
 SET_HOSTNAME=""
 
