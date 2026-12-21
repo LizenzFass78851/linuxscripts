@@ -2,7 +2,7 @@
 
 export DEBIAN_FRONTEND=noninteractive
 
-# for linuxmint 22.x (ubuntu 24.04)
+# for linuxmint 27 (ubuntu 26.04)
 # config Links, Apps and Hostname
 
 INSTALL_DOCKER="true"
@@ -45,7 +45,6 @@ openjdk-21-jre
 openssh-server
 p7zip
 p7zip-full
-p7zip-rar
 parted
 picard
 remmina
