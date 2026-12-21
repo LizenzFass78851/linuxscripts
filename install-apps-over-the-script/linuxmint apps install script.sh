@@ -1,5 +1,8 @@
 #!/bin/bash
 
+set -Eeuo pipefail
+trap 'status=$?; printf "Error on line %s: %s (exit code %d)\n" "$LINENO" "$BASH_COMMAND" "$status" >&2' ERR
+
 export DEBIAN_FRONTEND=noninteractive
 
 # for linuxmint 27 (ubuntu 26.04)
@@ -72,12 +75,10 @@ SET_HOSTNAME=""
 
 # ----------------------------------------------------------------------------------
 
-errorrmessage="add apt repo failed"
-errorrmessage2="installing apps failed"
 donemessage="Installation successful"
 
 function dockerinstaller() {
-apt remove -y docker docker-engine docker.io containerd runc
+apt remove -y docker docker-engine docker.io containerd runc || true
 
 apt update
 
@@ -95,15 +96,13 @@ echo \
   "$(. /etc/os-release && echo "$UBUNTU_CODENAME")" stable" | \
   tee /etc/apt/sources.list.d/docker.list > /dev/null
 
-apt update \
-|| ( echo ${errorrmessage} && exit 1 )
+apt update
 
-apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-|| ( echo ${errorrmessage2} && exit 1 ) 
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 }
 
 cleanup() {
-rm *.deb
+rm -f -- ./*.deb
 }
 
 # ----------------------------------------------------------------------------------
@@ -113,36 +112,28 @@ cleanup
 USERS=$(ls /home/)
 
 for TARG1 in ${LINKS}; do
-	wget $TARG1
-	RESULT=$?
-	if [ $RESULT -ne 0 ]; then
-		wget $TARG1
-		RESULT=$?
-		if [ $RESULT -ne 0 ]; then
-			echo downloading $TARG1 failed again;
-			exit 1;
+	if ! wget "$TARG1"; then
+		if ! wget "$TARG1"; then
+			echo "Downloading $TARG1 failed after two attempts" >&2
+			exit 1
 		fi
 	fi
 done
 
-apt update \
-|| ( echo ${errorrmessage} && exit 1 )
+apt update
 
 apt install -yy \
   ${APPS} \
-  $(pwd)/$1*.deb \
-|| ( echo ${errorrmessage2} && exit 1 )
+  "$(pwd)"/${1:-}*.deb
 
 if [ "${INSTALL_DOCKER}" = "true" ]; then
 	dockerinstaller
 fi
 
 for FLATPAKS1 in ${FLATPAKS}; do
-	flatpak install flathub $FLATPAKS1 -y
-	RESULT=$?
-	if [ $RESULT -ne 0 ]; then
-		echo "install flatpak $FLATPAKS1 failed";
-		exit 1;
+	if ! flatpak install flathub "$FLATPAKS1" -y; then
+		echo "Installing Flatpak $FLATPAKS1 failed" >&2
+		exit 1
 	fi
 done
 
